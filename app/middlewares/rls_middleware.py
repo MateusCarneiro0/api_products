@@ -1,7 +1,7 @@
 from ..db import current_token
 from ..utils.jwt_utils import get_identify_token
 from flask import g
-from sqlalchemy import event, Engine,text
+from sqlalchemy import event, Engine, text
 
 
 def add_token_in_context():
@@ -26,6 +26,4 @@ def receive_before_cursor_execute(
 ):
     current_user = current_token.get()
     if current_user is not None:
-        cursor.execute(
-            "SET app.current_id = %s", (str(current_user),)
-        )
+        cursor.execute("SET app.current_id = %s", (str(current_user),))
