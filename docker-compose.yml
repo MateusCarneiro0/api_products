@@ -16,7 +16,7 @@ services:
       interval: 10m
       timeout: 30s
       retries: 5
-      start_period: 30s
+      start_period: 10s
 
 
   cache:
@@ -31,10 +31,10 @@ services:
       - app_network
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 30s
+      interval: 10m
       timeout: 10s
-      retries: 3
-      start_period: 30s
+      retries: 5
+      start_period: 10s
 
       
   api:
