@@ -10,9 +10,12 @@ from .env_variables import treated_uri, client_site, host, port, is_dev
 
 from .routes.users import users_bp
 from .routes.auth import auth_bp
-from .routes.products import products_bp 
+from .routes.products import products_bp
 
-def create_app():
+from .middlewares.rls_middleware import add_token_in_context, reset_context
+
+
+def create_app() -> Flask:
     app = Flask(__name__)
 
     CORS(
@@ -33,6 +36,9 @@ def create_app():
     app.register_blueprint(users_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(products_bp)
+
+    app.before_request(add_token_in_context)
+    app.teardown_request(reset_context)
 
     @app.route("/")
     def fetchProducts():

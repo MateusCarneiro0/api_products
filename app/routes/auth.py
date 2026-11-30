@@ -20,8 +20,10 @@ def createNewUser():
         return jsonify({"error": "many characters", "manyCharacters": True}), 200
 
     hasRepeated = User.query.filter(User.user == dados["user"]).first()
+
     if not hasRepeated is None:
         return jsonify({"error": "repeat usernames", "hasRepeated": True}), 200
+    
     userId = uuid.uuid4().hex
     new_password = generate_password_hash(dados["password"])
     acess_token, refresh_token = create_access_token(identify=userId)

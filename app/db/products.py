@@ -341,7 +341,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///use
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 with app.app_context():
-    for product in products:
+    for position, product in enumerate(products, start=1):
         new_product = Product(
             nome=product["nome"],  # type:ignore
             descricao=product["descricao"],  # type:ignore
@@ -355,4 +355,5 @@ with app.app_context():
         )
 
         db.session.add(new_product)
-        db.session.commit()
+        if len(db.session.new):
+            db.session.commit()
