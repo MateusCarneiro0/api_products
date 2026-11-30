@@ -2,9 +2,14 @@ from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
+
 from alembic import context
-from app.env_variables import treated_url
-from app.app import db, User, Product
+
+from app.env_variables import treated_uri
+from app.app import db
+from app.db.models.User import User
+from app.db.models.Product import Product
+
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -13,8 +18,8 @@ config = context.config
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
 
-if treated_url:
-    config.set_main_option("sqlalchemy.url", treated_url)
+if treated_uri:
+    config.set_main_option("sqlalchemy.url", treated_uri)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
