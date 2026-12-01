@@ -1,12 +1,15 @@
 from ..db import current_token
-from ..utils.jwt_utils import get_identify_token,decode_jwt
+from ..utils.jwt_utils import get_identify_token, decode_jwt
 from flask import g
 from sqlalchemy import event, Engine
 import jwt
 
+
 def add_token_in_context():
     try:
-        cookie = decode_jwt(get_identify_token(is_acess_token=True),key_payload="identify")
+        cookie = decode_jwt(
+            get_identify_token(is_acess_token=True), key_payload="identify"
+        )
 
         if not cookie:
             return
@@ -14,8 +17,7 @@ def add_token_in_context():
         g.current_token = current_token.set(str(cookie))
     except jwt.DecodeError:
         print("Erro no token")
-        return 
-    
+        return
 
 
 def reset_context(exception=None):
