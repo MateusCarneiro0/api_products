@@ -1,12 +1,7 @@
 from .. import db
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import String, JSON, Float, Computed, Index
-from sqlalchemy.types import TypeDecorator
 from sqlalchemy.dialects.postgresql import TSVECTOR
-
-
-class TSVector(TypeDecorator):
-    impl = TSVECTOR
 
 
 class Product(db.Model):
@@ -23,8 +18,8 @@ class Product(db.Model):
     alias: Mapped[str] = mapped_column(String(50), nullable=True)
 
     ts_vector_product: Mapped[str] = mapped_column(
-        TSVector(),
-        Computed("to_tsvector('portuguese', nome || '' || categoria)", persisted=True),
+        TSVECTOR(),
+        Computed("to_tsvector('portuguese', nome || '' || descricao)", persisted=True),
     )
 
     __table_args__ = (
