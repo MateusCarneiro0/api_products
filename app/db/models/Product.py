@@ -22,13 +22,13 @@ class Product(db.Model):
     categoria: Mapped[str] = mapped_column(String(2), nullable=False)
     alias: Mapped[str] = mapped_column(String(50), nullable=True)
 
-    __ts_vector__: Mapped[TSVector] = mapped_column(
+    __ts_vector_product__: Mapped[str] = mapped_column(
         TSVector(),
         Computed("to_tsvector('portuguese', nome || '' || categoria)", persisted=True),
     )
 
-    __tableargs__ = (
-        Index("ix_nome_descricao__tsvector", __ts_vector__, postgresql_using="gin"),
+    __table_args__ = (
+        Index("ix_nome_descricao__tsvector", __ts_vector_product__, postgresql_using="gin"),
     )
 
     def to_dict(self):
