@@ -8,6 +8,7 @@ load_dotenv()
 secret_key_jwt = os.getenv("JWT_SECRET_KEY_APP", "COLOQUE UMA CHAVE IMEDIATAMENTE")
 algorithm = os.getenv("ALGORITHM", "HS256")
 
+
 class NotFoundTokenError(Exception):
     def __init__(self, message):
         self.message = message
@@ -31,7 +32,7 @@ def get_identify_token(is_acess_token=True):
     return token
 
 
-def decode_jwt(token, key_payload="") -> dict[str,str] | str | None:
+def decode_jwt(token, key_payload="") -> dict[str, str] | str | None:
     payload = jwt.decode(jwt=token, key=secret_key_jwt, algorithms=[algorithm])
 
     return payload[key_payload] if key_payload else payload
