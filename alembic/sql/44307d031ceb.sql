@@ -64,13 +64,13 @@ ALTER TABLE "user" RENAME TO users;
 
 UPDATE alembic_version SET version_num='917708c57fd9' WHERE alembic_version.version_num = '07f8c081dc97';
 
--- Running upgrade 917708c57fd9 -> b9e0f354dd05
+-- Running upgrade 917708c57fd9 -> 44307d031ceb
 
-ALTER TABLE products ADD COLUMN ts_vector_product TSVECTOR GENERATED ALWAYS AS (to_tsvector('portuguese', nome || '' || categoria)) STORED NOT NULL;
+ALTER TABLE products ADD COLUMN ts_vector_product TSVECTOR GENERATED ALWAYS AS (to_tsvector('portuguese', nome || '' || descricao)) STORED NOT NULL;
 
 CREATE INDEX ix_nome_descricao__tsvector ON products USING gin (ts_vector_product);
 
-UPDATE alembic_version SET version_num='b9e0f354dd05' WHERE alembic_version.version_num = '917708c57fd9';
+UPDATE alembic_version SET version_num='44307d031ceb' WHERE alembic_version.version_num = '917708c57fd9';
 
 COMMIT;
 
