@@ -17,6 +17,7 @@ from .routes.products import products_bp
 from .middlewares.rls_middleware import add_token_in_context, reset_context
 
 
+
 def create_app() -> Flask:
     app = Flask(__name__)
 
