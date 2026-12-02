@@ -10,9 +10,10 @@ from ..utils.jwt_utils import (
     algorithm,
     InvalidToken,
 )
-from ..redis.redis_manager import put_in_redis, exists_in_redis
+from ..redis.redis_manager import Redis_Client
 import uuid
 
+r = Redis_Client()
 
 def create_access_token(identify: str):
 
@@ -57,7 +58,7 @@ def required_authentication(func):
         try:
             token = get_identify_token()
             data_decoded = decode_jwt(token=token, key_payload="identify")
-            if exists_in_redis(key=token, id=data_decoded, is_acess_token=True):
+            if r.exists_in_redis(key=token, id=data_decoded, is_acess_token=True):
                 raise InvalidToken("The token is invalid")
 
             return func(*args, **kwargs, id=data_decoded)
@@ -94,11 +95,11 @@ def refresh_route(func):
             refresh_token = get_identify_token(is_acess_token=False)
             identify = decode_jwt(token=refresh_token, key_payload="sub")
 
-            if exists_in_redis(refresh_token, id=identify, is_acess_token=False):
+            if r.exists_in_redis(refresh_token, id=identify, is_acess_token=False):
                 raise InvalidToken("The token is invalid")
 
             if identify:
-                put_in_redis(refresh_token, id=identify, acess_token=False)
+                r.put_in_redis(refresh_token, id=identify, acess_token=False)
                 return func(*args, **kwargs, identify=identify)
             else:
                 raise Exception("No identify")
