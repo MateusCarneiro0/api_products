@@ -6,7 +6,9 @@ from sqlalchemy import select
 from .db import db
 from .db.models.Product import Product
 
-from .env_variables import treated_uri, client_site, host, port, is_dev
+from .redis.redis_manager import Redis_Client 
+
+from .env_variables import treated_uri, client_site, host, port, is_dev,redis_host,redis_port
 
 from .routes.users import users_bp
 from .routes.auth import auth_bp
@@ -30,6 +32,10 @@ def create_app() -> Flask:
         "pool_pre_ping": True,
         "pool_recycle": 1800,
     }
+
+    redis = Redis_Client(redis_host,port=redis_port,db=0,decode_responses=True)
+
+    redis.healthy()
 
     db.init_app(app=app)
 
