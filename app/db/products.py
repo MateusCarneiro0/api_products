@@ -355,5 +355,7 @@ with app.app_context():
         )
 
         db.session.add(new_product)
-        if len(db.session.new):
+        if len(db.session.new) % 5 == 0:
             db.session.commit()
+            print(f"Escrito produtos da posição {position - 4} a {position}")
+            
