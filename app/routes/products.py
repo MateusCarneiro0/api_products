@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify,request
+from flask import Blueprint, jsonify, request
 from sqlalchemy import select
 from ..db.models.Product import Product
 from ..db.SearcherProducts import SearcherProducts
@@ -9,7 +9,7 @@ products_bp = Blueprint("products_bp", __name__, url_prefix="/products")
 
 @products_bp.route("/<string:id>")
 def fetchProductsId(id):
-    
+
     product = Product.query.get_or_404(id)
     if not product == None:
         return jsonify(product.to_dict()), 200
@@ -28,6 +28,6 @@ def fetchProducts():
         return jsonify(products)
     else:
         searcher = SearcherProducts(request.args["q"])
-        raw_data = searcher(with_rank=False,limit = products_limit).scalars().all()
+        raw_data = searcher(with_rank=False, limit=products_limit).scalars().all()
         data = [product.to_dict() for product in raw_data]
         return jsonify(data)

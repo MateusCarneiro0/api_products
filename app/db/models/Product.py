@@ -23,7 +23,9 @@ class Product(db.Model):
     )
 
     __table_args__ = (
-        Index("ix_nome_descricao__tsvector", "ts_vector_product", postgresql_using="gin"),
+        Index(
+            "ix_nome_descricao__tsvector", "ts_vector_product", postgresql_using="gin"
+        ),
     )
 
     def to_dict(self) -> dict[str, str | int]:

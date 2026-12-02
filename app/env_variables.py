@@ -15,3 +15,5 @@ is_dev = os.getenv("DEV", "true") == "true"
 port = int(os.getenv("PORT", 5000))
 client_site = os.getenv("CLIENT_SITE", "localhost:3000")
 host = os.getenv("HOST")
+redis_port = int(os.getenv("REDIS_PORT", 6379))
+redis_host = os.getenv("REDIS_URL", "localhost")
