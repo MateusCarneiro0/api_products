@@ -1,14 +1,15 @@
 from ..db import current_token
 from ..utils.jwt_utils import get_identify_token, decode_jwt
-from flask import g,request
+from flask import g, request
 from sqlalchemy import event, Engine
 import jwt
 
-WITHOUT_AUTHENTICATION_ROUTES = ("products","","createnewuser","login")
+WITHOUT_AUTHENTICATION_ROUTES = ("products", "", "createnewuser", "login")
+
 
 def add_token_in_context():
     requested_url = request.path
-    
+
     if requested_url.split("/")[1] in WITHOUT_AUTHENTICATION_ROUTES:
         return
     try:
@@ -30,7 +31,7 @@ def add_token_in_context():
 
 def reset_context(exception=None):
     requested_url = request.path
-        
+
     if requested_url.split("/")[1] in WITHOUT_AUTHENTICATION_ROUTES:
         return
     reset_token = g.pop("current_token", None)
