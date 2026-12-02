@@ -26,7 +26,7 @@ class Product(db.Model):
         Index("ix_nome_descricao__tsvector", "ts_vector_product", postgresql_using="gin"),
     )
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, str | int]:
         product = {
             "nome": self.nome,
             "id": self.id,
