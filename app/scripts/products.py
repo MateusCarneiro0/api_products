@@ -1,4 +1,6 @@
-from app.app import db, Product, app
+from app import app
+from app.db.models.Product import Product
+from app.db import db
 import os
 from dotenv import load_dotenv
 

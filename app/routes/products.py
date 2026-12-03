@@ -17,7 +17,7 @@ def fetchProductsId(id):
         return jsonify({"error": "product not found"}), 404
 
 
-@products_bp.route("/")
+@products_bp.route("")
 def fetchProducts():
     products_limit = int(request.args.get("limit") or 50)
 
