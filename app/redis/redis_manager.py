@@ -1,4 +1,4 @@
-from redis import Redis
+from redis import Redis, RedisError
 from ..env_variables import redis_port, redis_host
 
 GREEN = "\033[92m"
@@ -8,16 +8,32 @@ RESET = "\033[0m"
 
 class Redis_Client:
     def __init__(
-        self, host=redis_host, /, port=redis_port, db=0, decode_responses=True
+        self,
+        host=redis_host,
+        /,
+        port=redis_port,
+        db=0,
+        decode_responses=True,
+        user="",
+        password="",
     ):
-        self.r = (
-            Redis(host=host, port=port, db=db, decode_responses=decode_responses)
-            if host == "localhost" or host == "127.0.0.1"
-            else Redis.from_url(host, db=db, decode_responses=decode_responses)
+        url = (
+            f"redis://{user}:{password}@{host}:{port}"
+            if host in ("localhost", "127.0.0.1")
+            else host
         )
+        self.r = Redis.from_url(url=url, db=db, decode_responses=decode_responses)
 
     def healthy(self) -> bool:
-        if self.r.ping():
+        is_healthy = None
+        try:
+            is_healthy = self.r.ping()
+        except RedisError as exc:
+            print(
+                f"\n{RED}REDIS CONNECTION WRONG{RESET}\n\ntype: {exc.error_type}\ndetails: {str(exc)}"
+            )
+
+        if is_healthy:
             print(f"\n{GREEN}REDIS CONNECTION SUCESSFULLY{RESET}\n")
             return True
         else:
