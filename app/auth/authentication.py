@@ -15,6 +15,7 @@ import uuid
 
 r = Redis_Client()
 
+
 def create_access_token(identify: str):
 
     now = calculate_now()
