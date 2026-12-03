@@ -10,7 +10,7 @@ products_bp = Blueprint("products_bp", __name__, url_prefix="/products")
 @products_bp.route("/<string:id>")
 def fetchProductsId(id):
 
-    product = db.session.get(Product,id)
+    product = db.session.get(Product, id)
     if product:
         return jsonify(product.to_dict()), 200
     else:
@@ -19,7 +19,7 @@ def fetchProductsId(id):
 
 @products_bp.route("")
 def fetchProducts():
-    products_limit = int(request.args.get("limit",50))
+    products_limit = int(request.args.get("limit", 50))
 
     if not request.args.get("q"):
         selected_products = select(Product).limit(products_limit)

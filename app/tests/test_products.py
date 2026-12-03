@@ -1,5 +1,6 @@
 from flask.testing import FlaskClient
 
+
 def test_products(client: FlaskClient):
     """Testando o caminho feliz da rota que retorna os produtos"""
 
@@ -39,40 +40,42 @@ def test_products_specific(client: FlaskClient):
     }
     assert response.status_code == 200
 
+
 def test_products_wrong_id(client: FlaskClient):
     """Testando se retorna 404 se o id não existir na rota"""
     response = client.get("/products/ERROR")
-    
+
     assert response.status_code == 404
 
     data = response.json
 
-    assert data["error"] == "product not found" # type: ignore
+    assert data["error"] == "product not found"  # type: ignore
+
 
 def test_products_with_limit(client: FlaskClient):
     """Testando se o limit especifica a quantidade de produtos"""
 
-    response = client.get("/products", query_string={"limit":15})
+    response = client.get("/products", query_string={"limit": 15})
     data = response.json
 
-    assert len(data) == 15 # type: ignore
+    assert len(data) == 15  # type: ignore
     assert response.status_code == 200
 
 
 def test_products_with_query(client: FlaskClient):
     """Testando a query(caminho feliz) da rota que retorna os produtos"""
 
-    response = client.get("/products", query_string={"q":"semente"})
+    response = client.get("/products", query_string={"q": "semente"})
     data = response.json
 
-    assert len(data) == 3 # type: ignore
+    assert len(data) == 3  # type: ignore
     assert response.status_code == 200
 
-def test_products_query_wrong(client:FlaskClient):
+
+def test_products_query_wrong(client: FlaskClient):
     """Testando quando a query não existe nos produtos"""
 
-    response = client.get("/products", query_string={"q":"ERROR_NOT_EXISTS"})
+    response = client.get("/products", query_string={"q": "ERROR_NOT_EXISTS"})
 
     assert response.status_code == 200
-    assert len(response.json) == 0 # type: ignore
-    
+    assert len(response.json) == 0  # type: ignore
