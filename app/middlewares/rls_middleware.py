@@ -4,7 +4,14 @@ from flask import g, request
 from sqlalchemy import event, Engine
 import jwt
 
-WITHOUT_AUTHENTICATION_ROUTES = ("products", "", "createnewuser", "login")
+WITHOUT_AUTHENTICATION_ROUTES = (
+    "products",
+    "",
+    "createnewuser",
+    "login",
+    "users",
+    "users/login",
+)
 
 
 def add_token_in_context():
