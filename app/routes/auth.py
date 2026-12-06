@@ -7,28 +7,43 @@ from ..db.models.User import User
 from ..db import db
 
 from ..auth.authentication import create_access_token
+from ..utils.format_utils import format_iter_in_text
+from typing import Sized
 
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/users")
 
 
-@auth_bp.route("/createnewuser", methods=["POST"])
+@auth_bp.route("", methods=["POST"])
 def createNewUser():
-    dados = request.get_json()
-    if not dados or "user" not in dados or "password" not in dados:
-        return jsonify({"error": "O valor não preenche todos os dados"}), 401
-    if len(dados["user"]) > 100 or len(dados["password"]) > 100:
-        return jsonify({"error": "many characters", "manyCharacters": True}), 200
+    OBRIGATORY_FIELDS = ("user", "password")
 
-    hasRepeated = User.query.filter(User.user == dados["user"]).first()
+    data = request.get_json()
+    if len(set(OBRIGATORY_FIELDS).difference(data)):
+        return jsonify(
+            {
+                "error": f"Campos insuficientes faltam {format_iter_in_text(set(OBRIGATORY_FIELDS).difference(set(data)))}"
+            }
+        ), 401
+
+    if len(data["user"]) > 100 or len(data["password"]) > 100:
+        return jsonify(
+            {
+                "error": "many characters",
+                "details": f"O(s) campo(s) {format_iter_in_text([field for field, value in data.items() if field in OBRIGATORY_FIELDS and len(str(value)) > 100])} tem mais de 100 caracteres.",
+                "manyCharacters": True,
+            }
+        ), 200
+
+    hasRepeated = User.query.filter(User.user == data["user"]).first()
 
     if not hasRepeated is None:
         return jsonify({"error": "repeat usernames", "hasRepeated": True}), 200
 
     userId = uuid.uuid4().hex
-    new_password = generate_password_hash(dados["password"])
+    new_password = generate_password_hash(data["password"])
     acess_token, refresh_token = create_access_token(identify=userId)
     new_user = User(
-        user=dados["user"],  # type:ignore
+        user=data["user"],  # type:ignore
         password=new_password,  # type:ignore
         id=userId,  # type:ignore
         cart=[],  # type:ignore
@@ -40,7 +55,7 @@ def createNewUser():
         response = make_response(
             jsonify(
                 {
-                    "user": dados["user"],
+                    "user": data["user"],
                     "cart": [],
                 }
             ),
@@ -77,7 +92,7 @@ def createNewUser():
     except Exception as e:
         db.session.rollback()
 
-        return jsonify({"error": str(e)}), 400
+        return jsonify({"error": str(e)}), 500
 
 
 @auth_bp.route("/login", methods=["POST"])
