@@ -24,3 +24,15 @@ def create_user(
     response = client.post("/users", json={"user": username, "password": password})
 
     return response
+
+
+def login_user(
+    client: FlaskClient,
+    username: str = "TEST_USERNAME",
+    password: str = "TEST_PASSWORD",
+) -> TestResponse:
+    response = client.post(
+        "/users/login", json={"username": username, "password": password}
+    )
+
+    return response
