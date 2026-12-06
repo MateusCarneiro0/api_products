@@ -2,18 +2,18 @@ from flask.testing import FlaskClient
 from ..utils.tests_utils import create_user
 
 
-
 def test_login_user_happy(client: FlaskClient):
-    TEST_USERNAME = "TEST_USERNAME"
     """Testando o caminho feliz do login"""
 
-    create_user(client=client)
+    TEST_USERNAME = "TEST_USERNAME"
+
+    create_user(client=client, username=TEST_USERNAME)
 
     response = client.post(
         "/users/login", json={"username": "TEST_USERNAME", "password": "TEST_PASSWORD"}
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 201
 
     data = response.json
 
@@ -29,13 +29,13 @@ def test_login_user_happy(client: FlaskClient):
     assert (
         acess_token.http_only
         and acess_token.secure
-        and acess_token.same_site == None
+        and acess_token.same_site == "None"
         and acess_token.max_age == 3600
     )
     assert (
         refresh_token.http_only
         and acess_token.secure
-        and acess_token.same_site == None
+        and acess_token.same_site == "None"
         and refresh_token.max_age == 3600 * 24 * 7
     )
 
@@ -52,7 +52,7 @@ def test_wrong_credentials(client: FlaskClient):
         "/users/login", json={"username": "ERROR", "password": "TEST_PASSWORD"}
     )
 
-    assert not response_wrong_user.json["auth"] # type: ignore
+    assert not response_wrong_user.json["auth"]  # type: ignore
 
     # Senha errada
 
@@ -60,19 +60,23 @@ def test_wrong_credentials(client: FlaskClient):
         "/users/login", json={"username": TEST_USERNAME_LOGIN, "password": "ERROR"}
     )
 
-    assert not response_wrong_password.json["auth"] # type: ignore
+    assert not response_wrong_password.json["auth"]  # type: ignore
 
     # Os 2 errados
 
     response_wrong_all = client.post(
         "/users/login", json={"username": "ERROR", "password": "ERROR"}
     )
-    assert not response_wrong_all.json["auth"] # type: ignore
+    assert not response_wrong_all.json["auth"]  # type: ignore
 
-    assert response_wrong_user.json["message"] == response_wrong_password.json["message"] == response_wrong_all.json["message"] # type: ignore
+    assert (
+        response_wrong_user.json["message"] # type: ignore
+        == response_wrong_password.json["message"] # type: ignore
+        == response_wrong_all.json["message"] # type: ignore
+    )  
 
 
-def test_create_new_user_insufficient_fields(client: FlaskClient):
+def test_login_user_insufficient_fields(client: FlaskClient):
     """Testando erro se der campos insuficientes"""
     create_user(client=client, username="TEST_USERNAME_INSSUFICIENT_FIELDS")
 
@@ -99,7 +103,8 @@ def test_create_new_user_insufficient_fields(client: FlaskClient):
     # Faltando os campos necessários e campos não solicitados
 
     response_missing_necessary = client.post(
-        "/users/login", json={"ERROR": "TEST_USERNAME_INSSUFICIENT_FIELDS", "ERRORA": "ERROR"}
+        "/users/login",
+        json={"ERROR": "TEST_USERNAME_INSSUFICIENT_FIELDS", "ERRORA": "ERROR"},
     )
     data_missing_necessary = response_missing_necessary.json
 
@@ -127,12 +132,12 @@ def test_max_lenght_of_fields(client: FlaskClient):
 
     response_all = client.post(
         "/users/login",
-        json={"usermame": TEST_USERNAME * 14, "password": TEST_USERNAME * 14},
+        json={"username": TEST_USERNAME * 14, "password": TEST_USERNAME * 14},
     )
 
-    assert response_user.json["manyCharacters"] == True  # type: ignore
+    assert response_user.json.get("manyCharacters",10) == True  # type: ignore
     assert response_password.json["manyCharacters"] == True  # type: ignore
-    assert response_all.json["manyCharacters"] == True  # type: ignore
+    assert response_all.json.get("manyCharacters",response_all.json) == True  # type: ignore
 
     assert (
         "username" in response_user.json["details"]  # type: ignore
