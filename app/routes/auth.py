@@ -12,10 +12,11 @@ from typing import Sized
 
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/users")
 
+OBRIGATORY_FIELDS = ("user", "password")
+
 
 @auth_bp.route("", methods=["POST"])
 def createNewUser():
-    OBRIGATORY_FIELDS = ("user", "password")
 
     data = request.get_json()
     if len(set(OBRIGATORY_FIELDS).difference(data)):
@@ -37,7 +38,9 @@ def createNewUser():
     hasRepeated = User.query.filter(User.user == data["user"]).first()
 
     if not hasRepeated is None:
-        return jsonify({"error": "repeat usernames", "hasRepeated": True}), 200
+        return jsonify(
+            {"error": "Nomes de usuário repetidos", "hasRepeated": True}
+        ), 200
 
     userId = uuid.uuid4().hex
     new_password = generate_password_hash(data["password"])
@@ -100,6 +103,16 @@ def loginUser():
     try:
         username = request.get_json()["username"]
         password = request.get_json()["password"]
+
+        if len(username) > 100 or len(password) > 100:
+            return jsonify(
+                {
+                    "error": "many characters",
+                    "details": f"O(s) campo(s) {format_iter_in_text([field for field, value in request.get_json() if field in OBRIGATORY_FIELDS and len(str(value)) > 100])} tem mais de 100 caracteres.",
+                    "manyCharacters": True,
+                }
+            ), 200
+
         selectedUser = User.query.filter(username == User.user).first()
         if selectedUser is None or not check_password_hash(
             selectedUser.password, password
