@@ -21,6 +21,6 @@ def create_user(
     username: str = "TEST_USERNAME",
     password: str = "TEST_PASSWORD",
 ) -> TestResponse:
-    response = client.post("/users", json={"username": username, "password": password})
+    response = client.post("/users", json={"user": username, "password": password})
 
     return response
