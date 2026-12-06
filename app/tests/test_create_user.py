@@ -25,13 +25,13 @@ def test_create_new_user_happy(client: FlaskClient):
     assert (
         acess_token.http_only
         and acess_token.secure
-        and acess_token.same_site == None
+        and acess_token.same_site == "None"
         and acess_token.max_age == 3600
     )
     assert (
         refresh_token.http_only
         and acess_token.secure
-        and acess_token.same_site == None
+        and acess_token.same_site == "None"
         and refresh_token.max_age == 3600 * 24 * 7
     )
 
@@ -107,11 +107,12 @@ def test_max_lenght_of_fields(client: FlaskClient):
 def testing_repeated_username(client: FlaskClient):
     """Testando erro de usuários repetidos"""
 
-    first_user = create_user(client=client, username=TEST_USERNAME)
+    first_user = create_user(client=client, username="TEST_USERNAME_DATA")
 
-    assert first_user.status_code == 200
-    assert first_user.json["user"] == TEST_USERNAME  # type: ignore
+    assert first_user.status_code == 201
 
-    second_response = create_user(client=client, username=TEST_USERNAME)
+    assert first_user.json["user"] == "TEST_USERNAME_DATA"  # type: ignore
+
+    second_response = create_user(client=client, username="TEST_USERNAME_DATA")
 
     assert second_response.json["hasRepeated"]  # type: ignore
