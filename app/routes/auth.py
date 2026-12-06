@@ -13,12 +13,12 @@ from typing import Sized
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/users")
 
 OBRIGATORY_FIELDS = ("user", "password")
-
+OBRIGATORY_FIELDS_LOGIN = ("username","password")
 
 @auth_bp.route("", methods=["POST"])
 def createNewUser():
-
     data = request.get_json()
+
     if len(set(OBRIGATORY_FIELDS).difference(data)):
         return jsonify(
             {
@@ -101,14 +101,23 @@ def createNewUser():
 @auth_bp.route("/login", methods=["POST"])
 def loginUser():
     try:
-        username = request.get_json()["username"]
-        password = request.get_json()["password"]
+        data = request.get_json()
+
+        if len(set(OBRIGATORY_FIELDS_LOGIN).difference(data)):
+            return jsonify(
+                {
+                    "error": f"Campos insuficientes faltam {format_iter_in_text(set(OBRIGATORY_FIELDS).difference(set(data)))}"
+                }
+            ), 401
+        
+        username = data["username"]
+        password = data["password"]
 
         if len(username) > 100 or len(password) > 100:
             return jsonify(
                 {
                     "error": "many characters",
-                    "details": f"O(s) campo(s) {format_iter_in_text([field for field, value in request.get_json() if field in OBRIGATORY_FIELDS and len(str(value)) > 100])} tem mais de 100 caracteres.",
+                    "details": f"O(s) campo(s) {format_iter_in_text([field for field, value in data.items() if field in OBRIGATORY_FIELDS_LOGIN and len(str(value)) > 100])} tem mais de 100 caracteres.",
                     "manyCharacters": True,
                 }
             ), 200
