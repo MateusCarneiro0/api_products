@@ -27,7 +27,7 @@ def app():
     downgrade(config=config, revision="base")
 
 
-@pytest.fixture()
+@pytest.fixture
 def client(app: Flask):
     client = app.test_client()
 
