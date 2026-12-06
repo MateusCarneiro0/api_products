@@ -13,7 +13,8 @@ from typing import Sized
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/users")
 
 OBRIGATORY_FIELDS = ("user", "password")
-OBRIGATORY_FIELDS_LOGIN = ("username","password")
+OBRIGATORY_FIELDS_LOGIN = ("username", "password")
+
 
 @auth_bp.route("", methods=["POST"])
 def createNewUser():
@@ -109,7 +110,7 @@ def loginUser():
                     "error": f"Campos insuficientes faltam {format_iter_in_text(set(OBRIGATORY_FIELDS).difference(set(data)))}"
                 }
             ), 401
-        
+
         username = data["username"]
         password = data["password"]
 

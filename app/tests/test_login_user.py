@@ -70,10 +70,10 @@ def test_wrong_credentials(client: FlaskClient):
     assert not response_wrong_all.json["auth"]  # type: ignore
 
     assert (
-        response_wrong_user.json["message"] # type: ignore
-        == response_wrong_password.json["message"] # type: ignore
-        == response_wrong_all.json["message"] # type: ignore
-    )  
+        response_wrong_user.json["message"]  # type: ignore
+        == response_wrong_password.json["message"]  # type: ignore
+        == response_wrong_all.json["message"]  # type: ignore
+    )
 
 
 def test_login_user_insufficient_fields(client: FlaskClient):
@@ -135,9 +135,9 @@ def test_max_lenght_of_fields(client: FlaskClient):
         json={"username": TEST_USERNAME * 14, "password": TEST_USERNAME * 14},
     )
 
-    assert response_user.json.get("manyCharacters",10) == True  # type: ignore
+    assert response_user.json.get("manyCharacters", 10) == True  # type: ignore
     assert response_password.json["manyCharacters"] == True  # type: ignore
-    assert response_all.json.get("manyCharacters",response_all.json) == True  # type: ignore
+    assert response_all.json.get("manyCharacters", response_all.json) == True  # type: ignore
 
     assert (
         "username" in response_user.json["details"]  # type: ignore
