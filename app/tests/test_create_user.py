@@ -1,4 +1,5 @@
 from flask.testing import FlaskClient
+from ..utils.tests_utils import create_user
 
 TEST_USERNAME = "TEST_USER"
 
@@ -17,21 +18,22 @@ def test_create_new_user_happy(client: FlaskClient):
     assert data["user"] == TEST_USERNAME  # type: ignore
     assert data["cart"] == []  # type: ignore
 
-    cookies = response.headers.getlist("Set-Cookie")
-    
-    acess_token = next((cookie for cookie in cookies if "acess_token" in cookie), None)
-    refresh_token = next((cookie for cookie in cookies if "acess_token" in cookie), None)
-
+    acess_token = client.get_cookie("acess_token")
+    refresh_token = client.get_cookie("refresh_token")
     assert acess_token and refresh_token
 
-    splitted_acess_token = acess_token.split(";")
-    splitted_refresh_token = refresh_token.split(";")
-    
-    for cookie in ("Http-Only","SameSite=None","Secure"):
-        assert f" {cookie}" in splitted_acess_token
-        assert f" {cookie}" in splitted_refresh_token
-    
-
+    assert (
+        acess_token.http_only
+        and acess_token.secure
+        and acess_token.same_site == None
+        and acess_token.max_age == 3600
+    )
+    assert (
+        refresh_token.http_only
+        and acess_token.secure
+        and acess_token.same_site == None
+        and refresh_token.max_age == 3600 * 24 * 7
+    )
 
 
 def test_create_new_user_insufficient_fields(client: FlaskClient):
@@ -89,15 +91,27 @@ def test_max_lenght_of_fields(client: FlaskClient):
     assert response_all.json["manyCharacters"] == True  # type: ignore
 
     assert (
-        "user" in response_user.json["details"] # type: ignore
-        and "password" not in response_user.json["details"] # type: ignore
+        "user" in response_user.json["details"]  # type: ignore
+        and "password" not in response_user.json["details"]  # type: ignore
     )  # type: ignore
     assert (
-        "password" in response_password.json["details"] # type: ignore
-        and "user" not in response_password.json["details"] # type: ignore
+        "password" in response_password.json["details"]  # type: ignore
+        and "user" not in response_password.json["details"]  # type: ignore
     )  # type: ignore
     assert (
-        "user" in response_all.json["details"] # type: ignore
-        and "password" in response_all.json["details"] # type: ignore
+        "user" in response_all.json["details"]  # type: ignore
+        and "password" in response_all.json["details"]  # type: ignore
     )  # type: ignore
 
+
+def testing_repeated_username(client: FlaskClient):
+    """Testando erro de usuários repetidos"""
+
+    first_user = create_user(client=client, username=TEST_USERNAME)
+
+    assert first_user.status_code == 200
+    assert first_user.json["user"] == TEST_USERNAME  # type: ignore
+
+    second_response = create_user(client=client, username=TEST_USERNAME)
+
+    assert second_response.json["hasRepeated"]  # type: ignore
