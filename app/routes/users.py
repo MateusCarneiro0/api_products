@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
 
 from ..db.models.User import User
+from ..db.models.Product import Product
 from ..db import db
 
 from ..auth.authentication import required_authentication
@@ -39,18 +40,27 @@ def fetchCart(id):
         try:
             product = request.get_json()["product"]
             if not product or "id" not in product:
-                return jsonify({"error": "has not the parameter 'id'"})
+                return jsonify({"error": "has not the parameter 'id'"}),400
 
-            cart = list(selectedUser.cart) if selectedUser.cart is not None else []
+            product_in_table = db.session.get(Product, product["id"])
 
-            cart = [x for x in cart if x["id"] != product["id"]]
+            if product_in_table and product_in_table.compare_dicts(product=product):
+                cart = list(selectedUser.cart) if selectedUser.cart is not None else []
 
-            cart.append(product)
+                cart = [x for x in cart if x["id"] != product["id"]]
 
-            selectedUser.cart = cart
+                cart.append(product)
 
-            db.session.commit()
-            return jsonify({"cart": selectedUser.cart}), 200
+                selectedUser.cart = cart
+
+                db.session.commit()
+            else:
+                return jsonify(
+                    {
+                        "error": "Erro em adicionar o produto por campos insuficientes ou em excesso ou em contradição"
+                    }
+                ), 400
+            return jsonify({"cart": selectedUser.cart}), 201
         except Exception as e:
             db.session.rollback()
             return jsonify({"error": str(e)}), 500
