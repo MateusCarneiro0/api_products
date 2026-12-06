@@ -41,3 +41,15 @@ class Product(db.Model):
             "preco": self.preco,
         }
         return product
+
+    def compare_dicts(self, product: dict) -> bool:
+        try:
+            dict_product = self.to_dict()
+            for key in product:
+                if key == "quantity":
+                    continue
+                if product[key] != dict_product[key]:
+                    return False
+            return True
+        except KeyError:
+            return False
