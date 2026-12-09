@@ -13,7 +13,7 @@ users_bp = Blueprint("users_bp", __name__, url_prefix="/users")
 @required_authentication
 def fetchUser(id):
     try:
-        selectedUser = User.query.get_or_404(id)
+        selectedUser = db.get_or_404(User,ident=id)
         if selectedUser is None:
             return jsonify({"error": "Not user found"}), 404
         return jsonify(
@@ -29,7 +29,7 @@ def fetchUser(id):
 @users_bp.route("/cart", methods=["GET", "POST", "DELETE"])  # type: ignore
 @required_authentication
 def fetchCart(id):
-    selectedUser = User.query.get_or_404(id)
+    selectedUser = db.get_or_404(User,id)
     if request.method == "GET":
         try:
             cart = selectedUser.cart
