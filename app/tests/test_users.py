@@ -1,5 +1,7 @@
 from flask.testing import FlaskClient
-from ..utils.tests_utils import create_user,login_user,set_cookies_in_client
+from ..auth.authentication import create_access_token
+from ..utils.tests_utils import create_user,login_user,set_cookies_in_client, convert_cookies_in_tokens
+
 
 def test_happy_path_cart_without_login(client: FlaskClient):
     """Testando o caminho feliz de adicionar um produto no carrinho sem login"""
@@ -79,7 +81,80 @@ def test_with_wrong_product(client: FlaskClient):
     missing_id_response = client.post("/users/cart", json={"product":missing_id_product})
 
     assert missing_id_response.status_code == 400
+
+def test_wrong_authentication_acess_token(client: FlaskClient):
+    """Testando erro de autenticação com token de acesso inválido"""
+    TEST_USERNAME = "TEST_USERNAME_WRONG_ACESS"
+
+    user = create_user(client=client,username=TEST_USERNAME)
+
+    set_cookies_in_client(client=client)
+
+    client.set_cookie("acess_token","ERROR")
+
+    products = client.get("/products")
+
+    assert products.status_code == 200
+
+    me = client.get("/users/me")
+
+    assert me.status_code == 422
+
+    fake_acess_token, _ = create_access_token("error_id_error")
+
+    client.set_cookie("acess_token", fake_acess_token)
+
+    second_me = client.get("/users/me")
+
+    assert second_me.status_code == 404
+
+
     
+
+def test_wrong_authentication_refresh_token(client: FlaskClient):
+    """Testando erro de autenticação com token de refresh inválido"""
+
+    TEST_USERNAME = "TEST_USERNAME_WRONG_REFRESH"
+
+    refresh_without_response = client.post("/users/refresh")
+
+    assert refresh_without_response.status_code == 422
+
+    create_user(client=client,username=TEST_USERNAME)
+
+    set_cookies_in_client(client=client)
+
+    client.set_cookie("refresh_token","ERROR")
+
+    products = client.get("/products")
+
+    assert products.status_code == 200
+
+    me = client.get("/users/me")
+
+    assert me.status_code == 200
+
+    refresh_response = client.post("/users/refresh")
+
+    assert refresh_response.status_code == 422
+
+    create_user(client=client,username=TEST_USERNAME + "2")
+
+    tokens = convert_cookies_in_tokens(client=client)
+    
+    set_cookies_in_client(client)
+
+    client.post("/users/refresh")
+
+    client.set_cookie("refresh_token", tokens["refresh_token"].value)
+
+    wrong_response = client.post("/users/refresh")
+
+    assert wrong_response.status_code == 422
+    assert wrong_response["type_error"] == "invalid" # type: ignore
+
+
+
 
 
 
