@@ -16,7 +16,7 @@ import uuid
 r = Redis_Client()
 
 
-def create_access_token(identify: str):
+def create_access_token(identify: str) -> tuple[str, str]:
 
     now = calculate_now()
 
@@ -106,7 +106,6 @@ def refresh_route(func):
                 raise Exception("No identify")
         except NotFoundTokenError as err:
             return jsonify({"error": str(err.message), "type": "inexistent"}), 401
-
         except jwt.ExpiredSignatureError:
             return jsonify({"error": "Expired token", "type_error": "expired"}), 422
         except InvalidToken as err:
