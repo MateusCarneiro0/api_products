@@ -6,9 +6,9 @@ import uuid
 from ..db.models.User import User
 from ..db import db
 
-from ..auth.authentication import create_access_token
+from ..auth.authentication import create_access_token,refresh_route
 from ..utils.format_utils import format_iter_in_text
-from typing import Sized
+from ..env_variables import is_dev
 
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/users")
 
@@ -167,3 +167,36 @@ def loginUser():
         return response
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+@auth_bp.route("/refresh", methods=["POST"])
+@refresh_route
+def refresh(identify):
+    acess_token, refresh_token = create_access_token(identify=identify)
+    
+    response = make_response(jsonify({"status": "refreshed"}))
+
+    response.set_cookie(
+        key="acess_token",
+        value=acess_token,
+        max_age=3600,
+        httponly=True,
+        samesite="None",
+        secure=True
+    )
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        max_age=3600 * 24 * 7,
+        httponly=True,
+        samesite="None",
+        secure=not is_dev,
+    )
+    response.set_cookie(
+        key="is_logged",
+        value="true",
+        max_age=3600 * 24 * 7,
+        secure=True,
+        httponly=False,
+        samesite="None",
+    )
+    return response
