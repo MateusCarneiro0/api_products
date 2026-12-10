@@ -3,6 +3,9 @@ from ..auth.authentication import create_access_token
 from ..utils.tests_utils import create_user,login_user,set_cookies_in_client, convert_cookies_in_tokens
 import pytest
 
+pytestmark = pytest.mark.with_products
+
+
 def test_happy_path_cart_without_login(client: FlaskClient):
     """Testando o caminho feliz de adicionar um produto no carrinho sem login"""
 

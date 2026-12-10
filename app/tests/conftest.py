@@ -7,7 +7,8 @@ from ..scripts.products import populate_database
 
 
 @pytest.fixture(scope="module")
-def app():
+def app(request: pytest.FixtureRequest):
+    with_products = request.node.get_closest_marker("with_products")
     app = create_app()
 
     app.config.update(
@@ -19,8 +20,8 @@ def app():
     config = Config("alembic.ini")
 
     upgrade(config=config, revision="head")
-
-    populate_database()
+    if with_products:
+        populate_database()
 
     yield app
 
