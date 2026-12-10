@@ -1,5 +1,7 @@
 from flask.testing import FlaskClient
+import pytest
 
+pytestmark = pytest.mark.with_products
 
 def test_products(client: FlaskClient):
     """Testando o caminho feliz da rota que retorna os produtos"""
