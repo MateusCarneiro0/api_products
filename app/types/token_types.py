@@ -1,5 +1,5 @@
 from typing import TypedDict
-
+from werkzeug.test import Cookie
 class Acess_Token(TypedDict):
     identify: str
     exp: int
@@ -15,3 +15,7 @@ class Refresh_Token(TypedDict):
     exp: int
     session_id: str
     expiration_date: str
+
+class Cookie_Payload(TypedDict):
+    acess_token: Cookie
+    refresh_token: Cookie
