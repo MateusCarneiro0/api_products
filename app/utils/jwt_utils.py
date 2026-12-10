@@ -2,10 +2,12 @@ import jwt
 from flask import request
 from ..env_variables import secret_key_jwt, algorithm
 from ..types.token_types import Acess_Token, Refresh_Token
-from werkzeug.exceptions import abort 
+from werkzeug.exceptions import abort
 from typing import overload, TypeVar, Literal, Any
 
 T = TypeVar("T")
+
+
 class NotFoundTokenError(Exception):
     def __init__(self, message):
         self.message = message
@@ -18,7 +20,7 @@ class InvalidToken(Exception):
 
 def get_identify_token(is_acess_token=True):
     if request.url.endswith("logout"):
-        return 
+        return
     cookies_token = request.cookies.get(
         f"{'acess_token' if is_acess_token else 'refresh_token'}"
     )
@@ -30,17 +32,25 @@ def get_identify_token(is_acess_token=True):
     token = authorization.split(" ")[1].strip()
     return token
 
+
 @overload
-def decode_jwt(token: str ,key_payload: Literal[""]) -> dict[str, Acess_Token | Refresh_Token]: ...
+def decode_jwt(
+    token: str, key_payload: Literal[""]
+) -> dict[str, Acess_Token | Refresh_Token]: ...
+
 
 @overload
 def decode_jwt(token: str, key_payload: str) -> str: ...
 
+
 @overload
 def decode_jwt(token: None, key_payload: Any) -> None: ...
 
-def decode_jwt(token, key_payload="") -> dict[str, Acess_Token | Refresh_Token] | str | None:
-    if  not token:
+
+def decode_jwt(
+    token, key_payload=""
+) -> dict[str, Acess_Token | Refresh_Token] | str | None:
+    if not token:
         return None
     payload = jwt.decode(jwt=token, key=secret_key_jwt, algorithms=[algorithm])
 
