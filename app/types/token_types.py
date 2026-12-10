@@ -1,0 +1,17 @@
+from typing import TypedDict
+
+class Acess_Token(TypedDict):
+    identify: str
+    exp: int
+    iat: int
+    type: str
+    session_id: str
+    expiration_date: str
+
+class Refresh_Token(TypedDict):
+    sub: str
+    type: str
+    iat: int
+    exp: int
+    session_id: str
+    expiration_date: str

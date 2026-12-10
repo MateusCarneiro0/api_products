@@ -11,6 +11,8 @@ if url.startswith("postgres://"):
 else:
     treated_uri = url
 
+secret_key_jwt = os.getenv("JWT_SECRET_KEY_APP", "COLOQUE UMA CHAVE IMEDIATAMENTE")
+algorithm = os.getenv("ALGORITHM", "HS256")
 is_dev = os.getenv("DEV", "true") == "true"
 port = int(os.getenv("PORT", 5000))
 client_site = os.getenv("CLIENT_SITE", "localhost:3000")
