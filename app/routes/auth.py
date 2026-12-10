@@ -7,13 +7,16 @@ import uuid
 from ..db.models.User import User
 from ..db import db
 
-from ..auth.authentication import create_access_token,refresh_route,required_authentication
+from ..auth.authentication import (
+    create_access_token,
+    refresh_route,
+    required_authentication,
+)
 from ..utils.format_utils import format_iter_in_text
 from ..utils.jwt_utils import get_cookies_refresh, decode_jwt
 from ..utils.datetime_utils import calculate_seconds_of_now_future_date
 from ..env_variables import is_dev
 from ..redis.redis_manager import Redis_Client
-
 
 
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/users")
@@ -174,11 +177,12 @@ def loginUser():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 @auth_bp.route("/refresh", methods=["POST"])
 @refresh_route
 def refresh(identify):
     acess_token, refresh_token = create_access_token(identify=identify)
-    
+
     response = make_response(jsonify({"status": "refreshed"}))
 
     response.set_cookie(
@@ -187,7 +191,7 @@ def refresh(identify):
         max_age=3600,
         httponly=True,
         samesite="None",
-        secure=True
+        secure=True,
     )
     response.set_cookie(
         key="refresh_token",
@@ -206,6 +210,7 @@ def refresh(identify):
         samesite="None",
     )
     return response
+
 
 @auth_bp.route("/logout", methods=["DELETE"])
 @required_authentication
@@ -232,16 +237,22 @@ def logout(id):
             tokens["acess_token"],
             time=int(expire_time_acess_token),
             id=acess_token_payload["identify"],
-            acess_token=True
+            acess_token=True,
         )
         r.put_in_redis(
             tokens["refresh_token"],
             time=int(expire_time_refresh_token),
             id=acess_token_payload["identify"],
-            acess_token=False
+            acess_token=False,
         )
         return jsonify({"status": "correct"}), 200
     except jwt.DecodeError:
-        return jsonify({"status": "error", "type_error":"invalid", "details": "Invalid token passed"}), 400
+        return jsonify(
+            {
+                "status": "error",
+                "type_error": "invalid",
+                "details": "Invalid token passed",
+            }
+        ), 400
     except Exception as err:
         return jsonify({"status": "error", "details": str(err)}), 500

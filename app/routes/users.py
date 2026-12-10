@@ -12,7 +12,7 @@ users_bp = Blueprint("users_bp", __name__, url_prefix="/users")
 @users_bp.route("/me", methods=["GET"])
 @required_authentication
 def fetchUser(id):
-    selectedUser = db.get_or_404(User,ident=id)
+    selectedUser = db.get_or_404(User, ident=id)
     try:
         if selectedUser is None:
             return jsonify({"error": "Not user found"}), 404
@@ -29,7 +29,7 @@ def fetchUser(id):
 @users_bp.route("/cart", methods=["GET", "POST", "DELETE"])  # type: ignore
 @required_authentication
 def fetchCart(id):
-    selectedUser = db.get_or_404(User,id)
+    selectedUser = db.get_or_404(User, id)
     if request.method == "GET":
         try:
             cart = selectedUser.cart
@@ -40,7 +40,7 @@ def fetchCart(id):
         try:
             product = request.get_json()["product"]
             if not product or "id" not in product:
-                return jsonify({"error": "has not the parameter 'id'"}),400
+                return jsonify({"error": "has not the parameter 'id'"}), 400
 
             product_in_table = db.session.get(Product, product["id"])
 
@@ -74,7 +74,7 @@ def fetchCart(id):
                 else []
             )
             if cart == new_cart:
-                return jsonify({"error": "invalid id","type_error":"invalid"}), 400
+                return jsonify({"error": "invalid id", "type_error": "invalid"}), 400
             selectedUser.cart = new_cart
 
             db.session.commit()
@@ -95,5 +95,3 @@ def clearCart(id):
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": str(e)}), 500
-
-
