@@ -6,9 +6,13 @@ import uuid
 from ..db.models.User import User
 from ..db import db
 
-from ..auth.authentication import create_access_token,refresh_route
+from ..auth.authentication import create_access_token,refresh_route,required_authentication
 from ..utils.format_utils import format_iter_in_text
+from ..utils.jwt_utils import get_cookies_refresh, decode_jwt
+from ..utils.datetime_utils import calculate_seconds_of_now_future_date
 from ..env_variables import is_dev
+from ..redis.redis_manager import Redis_Client
+
 
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/users")
 
@@ -200,3 +204,40 @@ def refresh(identify):
         samesite="None",
     )
     return response
+
+@auth_bp.route("/users/logout", methods=["DELETE"])
+@required_authentication
+def logout(id):
+    r = Redis_Client()
+    tokens = get_cookies_refresh()
+    if not tokens or not "acess_token" in tokens or not "refresh_token" in tokens:
+        return jsonify(
+            {
+                "error": "É preciso de acess_token e refresh token",
+                "type_error": "Insuficient",
+            }
+        )
+    try:
+        acess_token_payload = decode_jwt(tokens["acess_token"], key_payload="")
+        expire_time_acess_token = calculate_seconds_of_now_future_date(
+            acess_token_payload["expiration_date"]
+        )
+        expire_time_refresh_token = calculate_seconds_of_now_future_date(
+            decode_jwt(tokens["refresh_token"], "expiration_date")  # type:ignore
+        )
+
+        r.put_in_redis(
+            tokens["acess_token"],
+            time=int(expire_time_acess_token),
+            id=acess_token_payload["identify"],
+            acess_token=True
+        )
+        r.put_in_redis(
+            tokens["refresh_token"],
+            time=int(expire_time_refresh_token),
+            id=acess_token_payload["identify"],
+            acess_token=False
+        )
+        return jsonify({"status": "correct"}), 200
+    except Exception as err:
+        return jsonify({"status": "error", "details": str(err)}), 500
