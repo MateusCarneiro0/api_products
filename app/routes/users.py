@@ -68,15 +68,19 @@ def fetchCart(id):
         try:
             product_id = request.get_json()["id"]
             cart = list(selectedUser.cart) if selectedUser.cart is not None else []
-            cart = (
+            new_cart = (
                 list(filter(lambda product: product["id"] != product_id, cart))
                 if selectedUser.cart is not None
                 else []
             )
-            selectedUser.cart = cart
+            if cart == new_cart:
+                return jsonify({"error": "invalid id","type_error":"invalid"}), 400
+            selectedUser.cart = new_cart
+
             db.session.commit()
-            return jsonify({"cart": selectedUser.cart})
+            return jsonify({"cart": selectedUser.cart}), 200
         except Exception as e:
+            db.session.rollback()
             return {"error": str(e)}, 500
 
 
