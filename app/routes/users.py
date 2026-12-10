@@ -12,8 +12,8 @@ users_bp = Blueprint("users_bp", __name__, url_prefix="/users")
 @users_bp.route("/me", methods=["GET"])
 @required_authentication
 def fetchUser(id):
+    selectedUser = db.get_or_404(User,ident=id)
     try:
-        selectedUser = db.get_or_404(User,ident=id)
         if selectedUser is None:
             return jsonify({"error": "Not user found"}), 404
         return jsonify(
@@ -87,8 +87,8 @@ def fetchCart(id):
 @users_bp.route("/clearCart", methods=["DELETE"])
 @required_authentication
 def clearCart(id):
+    selectedUser = User.query.get_or_404(id)
     try:
-        selectedUser = User.query.get_or_404(id)
         selectedUser.cart = []
         db.session.commit()
         return jsonify({"cart": selectedUser.cart, "status": "clean"}), 200
