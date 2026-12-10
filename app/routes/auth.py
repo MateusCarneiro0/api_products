@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify, make_response
 from werkzeug.security import generate_password_hash, check_password_hash
+import jwt
 
 import uuid
 
@@ -12,6 +13,7 @@ from ..utils.jwt_utils import get_cookies_refresh, decode_jwt
 from ..utils.datetime_utils import calculate_seconds_of_now_future_date
 from ..env_variables import is_dev
 from ..redis.redis_manager import Redis_Client
+
 
 
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/users")
@@ -205,7 +207,7 @@ def refresh(identify):
     )
     return response
 
-@auth_bp.route("/users/logout", methods=["DELETE"])
+@auth_bp.route("/logout", methods=["DELETE"])
 @required_authentication
 def logout(id):
     r = Redis_Client()
@@ -216,7 +218,7 @@ def logout(id):
                 "error": "É preciso de acess_token e refresh token",
                 "type_error": "Insuficient",
             }
-        )
+        ), 400
     try:
         acess_token_payload = decode_jwt(tokens["acess_token"], key_payload="")
         expire_time_acess_token = calculate_seconds_of_now_future_date(
@@ -239,5 +241,7 @@ def logout(id):
             acess_token=False
         )
         return jsonify({"status": "correct"}), 200
+    except jwt.DecodeError:
+        return jsonify({"status": "error", "type_error":"invalid", "details": "Invalid token passed"}), 400
     except Exception as err:
         return jsonify({"status": "error", "details": str(err)}), 500
