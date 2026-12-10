@@ -1,7 +1,7 @@
 from flask.testing import FlaskClient
 from ..auth.authentication import create_access_token
 from ..utils.tests_utils import create_user,login_user,set_cookies_in_client, convert_cookies_in_tokens
-
+import pytest
 
 def test_happy_path_cart_without_login(client: FlaskClient):
     """Testando o caminho feliz de adicionar um produto no carrinho sem login"""
@@ -130,7 +130,7 @@ def test_wrong_authentication_acess_token(client: FlaskClient):
     client.set_cookie("acess_token", fake_acess_token)
     second_me = client.get("/users/me")
 
-    assert second_me.status_code == 400
+    assert second_me.status_code == 404
 
     
 
@@ -204,4 +204,81 @@ def test_wrong_delete_product_error(client: FlaskClient):
     assert correctly_delete.status_code == 200
     assert correctly_delete.json["cart"] == [] #type:ignore
 
+def test_happy_logout(client: FlaskClient):
+    """Testando o caminho feliz de logout"""
+    TEST_USERNAME = "TEST_USERNAME_LOGOUT_HAPPY"
+
+    create_user(client=client, username=TEST_USERNAME)
     
+    first_logout = client.delete("/users/logout")
+    assert first_logout.status_code == 200
+    assert first_logout.json["status"] == "correct" # type: ignore
+
+    me = client.get("/users/me")
+
+    assert me.status_code == 422
+
+    login_user(client=client, username= TEST_USERNAME)
+    
+    tokens = convert_cookies_in_tokens(client=client)
+    
+    client.delete_cookie("acess_token")
+    client.delete_cookie("refresh_token")
+
+    assert not client.get_cookie("acess_token")
+    assert not client.get_cookie("refresh_token")
+    
+    second_logout = client.delete("/users/logout", json={"acess_token": tokens["acess_token"].value, "refresh_token": tokens["refresh_token"].value})
+
+    assert second_logout.status_code == 200
+    assert second_logout.json["status"] == "correct" # type: ignore
+
+
+def test_wrong_logout(client: FlaskClient):
+    """Testando erros no logout: faltando cookies e body"""
+
+    TEST_USERNAME = "TEST_USERNAME_WRONG_LOGOUT"
+    
+    logout_without_tokens = client.delete("/users/logout")
+
+    assert logout_without_tokens.status_code == 415
+
+    create_user(client=client, username=TEST_USERNAME)
+
+    tokens = convert_cookies_in_tokens(client)
+
+    client.delete_cookie("acess_token")
+    client.delete_cookie("refresh_token")
+    
+    logout_without_acess = client.delete("/users/logout", json={"refresh_token": tokens["refresh_token"].value})
+    logout_without_refresh = client.delete("/users/logout", json={"acess_token": tokens["acess_token"].value})
+
+    assert logout_without_acess.status_code == logout_without_refresh.status_code == 400
+    assert logout_without_refresh.json["type_error"] == logout_without_acess.json["type_error"] =="Insuficient" # type: ignore
+
+    login_user(client=client,username=TEST_USERNAME)
+
+    tokens_login = convert_cookies_in_tokens(client=client)
+
+    client.set_cookie("acess_token", "ERROR")
+
+    logout_with_invalid_acess_token = client.delete("/users/logout")
+
+    assert logout_with_invalid_acess_token.status_code == 400
+    assert logout_with_invalid_acess_token.json["type_error"] == "invalid" # type: ignore
+
+    client.set_cookie("acess_token", tokens_login["acess_token"].value)
+    client.set_cookie("refresh_token", "ERROR")
+
+    logout_with_invalid_refresh_token = client.delete("/users/logout")
+    
+    assert logout_with_invalid_refresh_token.status_code == 400
+    assert logout_with_invalid_refresh_token.json["type_error"] == "invalid" # type: ignore
+
+    client.set_cookie("refresh_token", "ERROR")
+    client.set_cookie("acess_token", "ERROR")
+
+    logout_with_invalid_all_tokens = client.delete("/users/logout")
+    
+    assert logout_with_invalid_all_tokens.status_code == 400
+    assert logout_with_invalid_all_tokens.json["type_error"] == "invalid" # type: ignore
