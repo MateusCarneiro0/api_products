@@ -17,6 +17,8 @@ class InvalidToken(Exception):
 
 
 def get_identify_token(is_acess_token=True):
+    if request.url.endswith("logout"):
+        return 
     cookies_token = request.cookies.get(
         f"{'acess_token' if is_acess_token else 'refresh_token'}"
     )
@@ -34,7 +36,12 @@ def decode_jwt(token: str ,key_payload: Literal[""]) -> dict[str, Acess_Token | 
 @overload
 def decode_jwt(token: str, key_payload: str) -> str: ...
 
+@overload
+def decode_jwt(token: None, key_payload: Any) -> None: ...
+
 def decode_jwt(token, key_payload="") -> dict[str, Acess_Token | Refresh_Token] | str | None:
+    if  not token:
+        return None
     payload = jwt.decode(jwt=token, key=secret_key_jwt, algorithms=[algorithm])
 
     return payload[key_payload] if key_payload else payload
@@ -45,7 +52,5 @@ def get_cookies_refresh():
     refresh_token_cookie = request.cookies.get("refresh_token")
     if not acess_token_cookie or not refresh_token_cookie:
         tokens = request.get_json()
-        if not tokens or "acess_token" not in tokens or "refresh_token" not in tokens:
-            abort(400,description=f"É necessário acess token e refresh token nos cookies ou no body")
         return tokens
     return {"acess_token": acess_token_cookie, "refresh_token": refresh_token_cookie}
