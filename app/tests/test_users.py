@@ -65,7 +65,7 @@ def test_happy_path_cart_with_login(client: FlaskClient):
     assert response_after_delete.json["cart"] == cart_response.json["cart"] # type: ignore
     
 
-def test_with_wrong_product(client: FlaskClient):
+def test_with_wrong_product_in_add_product(client: FlaskClient):
     """Testando se haverá erro se mandar um produto modificado"""
 
     TEST_USERNAME = "TEST_USERNAME_ERROR_PRODUCT"
