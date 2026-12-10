@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from app.env_variables import treated_uri
-from app.app import db
+from app import db
 from app.db.models.User import User
 from app.db.models.Product import Product
 

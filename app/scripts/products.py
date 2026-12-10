@@ -1,6 +1,6 @@
-from app import app
-from app.db.models.Product import Product
-from app.db import db
+from ..wsgi import app
+from ..db.models.Product import Product
+from ..db import db
 import os
 from dotenv import load_dotenv
 

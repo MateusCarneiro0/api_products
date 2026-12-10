@@ -1,5 +1,5 @@
 import pytest
-from ..app import create_app
+from .. import create_app
 from flask import Flask
 from alembic.config import Config
 from alembic.command import upgrade, downgrade
