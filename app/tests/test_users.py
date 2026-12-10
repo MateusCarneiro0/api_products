@@ -17,7 +17,9 @@ def test_happy_path_cart_without_login(client: FlaskClient):
     assert cart.status_code == 200
     assert cart.json["cart"] == user.json["cart"] # type: ignore
 
-    first_product = client.get("/products").json[0] # type: ignore
+    products = client.get("/products")
+    
+    first_product = products.json[0] # type: ignore
     assert first_product
 
     new_cart = client.post("/users/cart", json={"product":first_product})
@@ -25,6 +27,12 @@ def test_happy_path_cart_without_login(client: FlaskClient):
     cart_response = client.get("/users/cart")
 
     assert new_cart.json["cart"] == cart_response.json["cart"] # type: ignore
+
+    client.post("/users/cart",json={"product":products.json[3]}) # type: ignore
+    client.delete("/users/cart", json={"id":products.json[3]["id"]}) # type: ignore
+    response_after_delete = client.get("/users/me")
+    
+    assert response_after_delete.json["cart"] == cart_response.json["cart"] # type: ignore
 
 def test_happy_path_cart_with_login(client: FlaskClient):
     """Testando o caminho feliz de adicionar um produto no carrinho com login"""
@@ -39,8 +47,8 @@ def test_happy_path_cart_with_login(client: FlaskClient):
 
     assert cart.status_code == 200
     assert cart.json["cart"] == user.json["cart"] # type: ignore
-
-    first_product = client.get("/products").json[0] # type: ignore
+    products = client.get("/products")
+    first_product = products.json[0] # type: ignore
     assert first_product
 
     new_cart = client.post("/users/cart", json={"product":first_product})
@@ -48,6 +56,14 @@ def test_happy_path_cart_with_login(client: FlaskClient):
     cart_response = client.get("/users/cart")
 
     assert new_cart.json["cart"] == cart_response.json["cart"] # type: ignore    
+
+    client.post("/users/cart",json={"product":products.json[3]}) # type: ignore
+    client.delete("/users/cart", json={"id":products.json[3]["id"]}) # type: ignore
+    
+    response_after_delete = client.get("/users/me")
+        
+    assert response_after_delete.json["cart"] == cart_response.json["cart"] # type: ignore
+    
 
 def test_with_wrong_product(client: FlaskClient):
     """Testando se haverá erro se mandar um produto modificado"""
@@ -87,7 +103,7 @@ def test_wrong_authentication_acess_token(client: FlaskClient):
     TEST_USERNAME = "TEST_USERNAME_WRONG_ACESS"
     try:
         me_without_token_response = client.get("/users/me")
-            
+        
         assert me_without_token_response.status_code == 401
     except:
         pass
@@ -97,15 +113,18 @@ def test_wrong_authentication_acess_token(client: FlaskClient):
     set_cookies_in_client(client=client)
 
     client.set_cookie("acess_token")
-
+    # Sem autenticação
     products = client.get("/products")
 
     assert products.status_code == 200
+
+    #Token errado e mal-formatado
 
     me = client.get("/users/me")
 
     assert me.status_code == 401
 
+    #Token não-válido
     fake_acess_token, _ = create_access_token("error_id_error")
 
     client.set_cookie("acess_token", fake_acess_token)
@@ -119,28 +138,26 @@ def test_wrong_authentication_refresh_token(client: FlaskClient):
     """Testando erro de autenticação com token de refresh inválido"""
 
     TEST_USERNAME = "TEST_USERNAME_WRONG_REFRESH"
+    # Sem tokens
+    refresh_without_token_response = client.post("/users/refresh")
 
-    refresh_without_response = client.post("/users/refresh")
-
-    assert refresh_without_response.status_code == 401
+    assert refresh_without_token_response.status_code == 401
 
     create_user(client=client,username=TEST_USERNAME)
 
     set_cookies_in_client(client=client)
 
     client.set_cookie("refresh_token","ERROR")
-
-    products = client.get("/products")
-
-    assert products.status_code == 200
-
+    # Com token correto funciona no /me
     me = client.get("/users/me")
 
     assert me.status_code == 200
-
+    # Erro no /refresh com token mal-formatado
     refresh_response = client.post("/users/refresh")
 
     assert refresh_response.status_code == 422
+
+    # Token bem-formatado, mas invalidado
 
     create_user(client=client,username=TEST_USERNAME + "2")
 
@@ -157,9 +174,34 @@ def test_wrong_authentication_refresh_token(client: FlaskClient):
     assert wrong_response.status_code == 422
     assert wrong_response.json["type_error"] == "invalid" # type: ignore
 
+def test_wrong_delete_product_error(client: FlaskClient):
+    """Testando erro em remover produtos"""
+    
+    TEST_USERNAME = "WRONG_TEST_USERNAME_DELETE"
 
+    create_user(client=client, username=TEST_USERNAME)
 
+    products = client.get("/products")
 
+    add_product_response = client.post("/users/cart", json={"product":products.json[0]}) #type: ignore
+    
+    delete_product_inexistent_id_response = client.delete("/users/cart", json={"id":"ERROR"})
 
+    assert delete_product_inexistent_id_response.status_code == 400
+    assert delete_product_inexistent_id_response.json["type_error"] == "invalid" #type:ignore
+
+    delete_product_without_in_cart = client.delete("/users/cart", json={"id":products.json[8]["id"]}) #type: ignore
+
+    assert delete_product_without_in_cart.status_code == 400
+    assert delete_product_without_in_cart.json["type_error"] == "invalid" # type:ignore
+
+    me = client.get("/users/me")
+
+    assert me.json["cart"] == add_product_response.json["cart"] # type:ignore
+
+    correctly_delete = client.delete("users/cart", json={"id":products.json[0]["id"]}) # type:ignore
+
+    assert correctly_delete.status_code == 200
+    assert correctly_delete.json["cart"] == [] #type:ignore
 
     
