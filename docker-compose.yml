@@ -60,7 +60,29 @@ services:
       - REDIS_URL=${REDIS_URL}
       - REDIS_PORT=${REDIS_PORT}
       - REDIS_PASSWORD=${REDIS_PASSWORD}
-
+  test:
+    build:
+      context: .
+      target: tester
+    networks:
+      - app_network
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+      cache:
+        condition: service_healthy
+        restart: true
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - DATABASE_URL=${DATABASE_URL_DOCKER}
+      - JWT_SECRET_KEY_APP=${JWT_SECRET_KEY_APP}
+      - DEV=${DEV}
+      - REDIS_URL=${REDIS_URL_DOCKER}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
 volumes:
   postgres_data:
   cache:
