@@ -65,10 +65,11 @@ def required_authentication(func):
             return func(*args, **kwargs, id=data_decoded)
 
         except NotFoundTokenError as err:
-            refresh_token = get_identify_token(is_acess_token=False)
-            if refresh_token:
+            try:
+                refresh_token = get_identify_token(is_acess_token=False)
                 return jsonify({"error": "Expired token", "type_error": "expired"}), 401
-            return jsonify({"error": str(err.message), "type": "inexistent"}), 422
+            except NotFoundTokenError:
+                return jsonify({"error": str(err.message), "type": "inexistent"}), 422
 
         except jwt.ExpiredSignatureError:
             return jsonify({"error": "Expired token", "type_error": "expired"}), 401

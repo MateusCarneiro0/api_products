@@ -115,12 +115,11 @@ def test_with_wrong_product_in_add_product(client: FlaskClient):
 def test_wrong_authentication_acess_token(client: FlaskClient):
     """Testando erro de autenticação com token de acesso inválido"""
     TEST_USERNAME = "TEST_USERNAME_WRONG_ACESS"
-    try:
-        me_without_token_response = client.get("/users/me")
+    
+    me_without_token_response = client.get("/users/me")
 
-        assert me_without_token_response.status_code == 401
-    except:
-        pass
+    assert me_without_token_response.status_code == 422
+
 
     create_user(client=client, username=TEST_USERNAME)
 
@@ -198,7 +197,7 @@ def test_wrong_delete_product_error(client: FlaskClient):
     products = client.get("/products")
 
     add_product_response = client.post(
-        "/users/cart", json={"product": products.json[0]}
+        "/users/cart", json={"product": products.json[0]} # type: ignore
     )  # type: ignore
 
     delete_product_inexistent_id_response = client.delete(
@@ -209,7 +208,7 @@ def test_wrong_delete_product_error(client: FlaskClient):
     assert delete_product_inexistent_id_response.json["type_error"] == "invalid"  # type:ignore
 
     delete_product_without_in_cart = client.delete(
-        "/users/cart", json={"id": products.json[8]["id"]}
+        "/users/cart", json={"id": products.json[8]["id"]} # type: ignore
     )  # type: ignore
 
     assert delete_product_without_in_cart.status_code == 400
@@ -286,8 +285,8 @@ def test_wrong_logout(client: FlaskClient):
 
     assert logout_without_acess.status_code == logout_without_refresh.status_code == 400
     assert (
-        logout_without_refresh.json["type_error"]
-        == logout_without_acess.json["type_error"]
+        logout_without_refresh.json["type_error"]# type: ignore
+        == logout_without_acess.json["type_error"] # type: ignore
         == "Insuficient"
     )  # type: ignore
 
