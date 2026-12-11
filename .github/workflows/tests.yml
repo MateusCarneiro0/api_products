@@ -18,7 +18,7 @@ jobs:
                 ports:
                     - 5432:5432
                 options: >-
-                    --health-cmd 'pg_isready -u ${{vars.POSTGRES_USER}} -d ${{vars.POSTGRES_DB}}'
+                    --health-cmd "pg_isready -u ${{vars.POSTGRES_USER}} -d ${{vars.POSTGRES_DB}}"
                     --health-interval 30s
                     --health-timeout 30s
                     --health-retries 5
@@ -28,7 +28,7 @@ jobs:
                 ports:
                     - 6379:6379
                 options: >-
-                    --health-cmd 'redis-cli -a MARTEUS123 ping'
+                    --health-cmd "redis-cli -a MARTEUS123 ping"
                     --health-interval 10s
                     --health-timeout 15s
                     --health-retries 5
